@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Optimasi Potong Bahan & Layout (Anti-Bahan Terbuang)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Kustomisasi scrollbar halus & tampilan input number */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            opacity: 1;
+        }
+        .blueprint-bg {
+            background-color: #f8fafc;
+            background-image: 
+                linear-gradient(to right, rgba(148, 163, 184, 0.12) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- ==================== HEADER PROFESIONAL ==================== -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+                <!-- Logo & Judul Aplikasi -->
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white shadow-md shadow-blue-600/20 shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h1 class="font-display font-extrabold text-base sm:text-lg text-slate-900 leading-tight">
+                                Kalkulator Optimasi Potong Bahan & Layout
+                            </h1>
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">
+                                Anti-Bahan Terbuang
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            Simulasi Tata Letak Potong & Hitung Efisiensi Bahan Baku
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Preset Cepat Bahan Populer -->
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 shrink-0">Preset Cepat:</span>
+                    <div class="flex flex-wrap gap-1.5" id="presetButtonsContainer">
+                        <button type="button" onclick="applyPreset('triplek', this)" 
+                            class="preset-btn px-2.5 py-1.5 rounded-xl text-xs font-medium border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 transition-all cursor-pointer">
+                            Triplek / Akrilik (122×244 cm)
+                        </button>
+                        <button type="button" onclick="applyPreset('stikerA3', this)" 
+                            class="preset-btn px-2.5 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition-all cursor-pointer">
+                            Kertas Stiker A3+ (31×47 cm)
+                        </button>
+                        <button type="button" onclick="applyPreset('dtf', this)" 
+                            class="preset-btn px-2.5 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition-all cursor-pointer">
+                            Roll Sablon DTF (58×100 cm)
+                        </button>
+                        <button type="button" onclick="applyPreset('vinyl', this)" 
+                            class="preset-btn px-2.5 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition-all cursor-pointer">
+                            Roll Stiker Vinyl (120×100 cm)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== KONTEN UTAMA ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- ==================== PANEL INPUT (KIRI / ATAS - 5 KOLOM) ==================== -->
+            <div class="lg:col-span-5 space-y-5">
+
+                <!-- 1. Tipe & Ukuran Bahan Induk -->
+                <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center">1</span>
+                            <h2 class="font-display font-bold text-sm sm:text-base text-slate-900">Bahan Induk (Master)</h2>
+                        </div>
+                        <span id="materialTypeBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
+                            Mode Lembaran
+                        </span>
+                    </div>
+
+                    <!-- Pilihan Tipe Bahan: Lembaran vs Gulungan -->
+                    <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl mb-4">
+                        <button type="button" id="btnTypeSheet" onclick="setMaterialType('sheet')"
+                            class="py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold bg-white text-blue-700 shadow-xs transition-all cursor-pointer">
+                            Lembaran (Sheet)
+                        </button>
+                        <button type="button" id="btnTypeRoll" onclick="setMaterialType('roll')"
+                            class="py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer">
+                            Gulungan (Roll / Meter)
+                        </button>
+                    </div>
+
+                    <!-- Input Lebar & Panjang Bahan Induk -->
+                    <div class="grid grid-cols-2 gap-3 mb-4">
+                        <div>
+                            <label for="sheetWidth" id="labelSheetWidth" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                Lebar Bahan (cm)
+                            </label>
+                            <div class="relative">
+                                <input type="number" id="sheetWidth" value="122" min="0.1" step="0.1"
+                                    class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all"
+                                    oninput="updateAll()">
+                                <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-xs font-medium text-slate-400">cm</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="sheetHeight" id="labelSheetHeight" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                Panjang / Tinggi (cm)
+                            </label>
+                            <div class="relative">
+                                <input type="number" id="sheetHeight" value="244" min="0.1" step="0.1"
+                                    class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all"
+                                    oninput="updateAll()">
+                                <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-xs font-medium text-slate-400">cm</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Harga Bahan per Lembar / per Meter -->
+                    <div>
+                        <label for="sheetPrice" id="labelSheetPrice" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                            Harga Bahan per Lembar (Rp)
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-semibold text-slate-400">Rp</span>
+                            <input type="text" inputmode="numeric" id="sheetPrice" value="185.000"
+                                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all"
+                                oninput="formatCurrencyInput(this); updateAll()">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. Ukuran Potongan & Jarak Pisau -->
+                <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5">
+                    <div class="flex items-center gap-2.5 mb-4">
+                        <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-bold text-xs flex items-center justify-center">2</span>
+                        <h2 class="font-display font-bold text-sm sm:text-base text-slate-900">Ukuran Potongan & Pisau</h2>
+                    </div>
+
+                    <!-- Lebar & Panjang Potongan -->
+                    <div class="grid grid-cols-2 gap-3 mb-4">
+                        <div>
+                            <label for="itemWidth" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                Lebar Potongan (cm)
+                            </label>
+                            <div class="relative">
+                                <input type="number" id="itemWidth" value="30" min="0.1" step="0.1"
+                                    class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-all"
+                                    oninput="updateAll()">
+                                <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-xs font-medium text-slate-400">cm</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="itemHeight" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                Panjang / Tinggi (cm)
+                            </label>
+                            <div class="relative">
+                                <input type="number" id="itemHeight" value="40" min="0.1" step="0.1"
+                                    class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-all"
+                                    oninput="updateAll()">
+                                <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-xs font-medium text-slate-400">cm</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Jarak Pisau / Gap Antar Potongan (mm) -->
+                    <div class="mb-4">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="kerfGap" class="text-xs font-semibold text-slate-700">
+                                Jarak Pisau / Gap Antar Potongan (mm)
+                            </label>
+                            <span class="text-[11px] text-slate-400">Default: 2 mm</span>
+                        </div>
+                        <div class="relative">
+                            <input type="number" id="kerfGap" value="2" min="0" max="100" step="0.5"
+                                class="w-full pl-3.5 pr-12 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-all"
+                                oninput="updateAll()">
+                            <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-xs font-medium text-slate-400">mm</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1">
+                            Ruang untuk mata gergaji, laser cutting, atau jarak antar stiker.
+                        </p>
+                    </div>
+
+                    <!-- Opsi Arah Potong -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-2">Opsi Arah Potong</label>
+                        <div class="space-y-2">
+                            <label class="flex items-start gap-3 p-3 rounded-xl border border-blue-200 bg-blue-50/50 cursor-pointer transition-all hover:bg-blue-50" id="labelOrientAuto">
+                                <input type="radio" name="orientationMode" value="auto" checked
+                                    class="mt-0.5 w-4 h-4 text-blue-600 focus:ring-blue-500"
+                                    onchange="updateOrientationStyle(); updateAll()">
+                                <div>
+                                    <span class="block text-xs sm:text-sm font-semibold text-slate-900">
+                                        Otomatis Putar 90° (Cari Muatan Terbanyak)
+                                    </span>
+                                    <span class="block text-[11px] text-slate-500 mt-0.5">
+                                        Membandingkan posisi normal vs diputar 90° agar hasil potongan maksimal.
+                                    </span>
+                                </div>
+                            </label>
+
+                            <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 bg-white cursor-pointer transition-all hover:bg-slate-50" id="labelOrientLocked">
+                                <input type="radio" name="orientationMode" value="locked"
+                                    class="mt-0.5 w-4 h-4 text-blue-600 focus:ring-blue-500"
+                                    onchange="updateOrientationStyle(); updateAll()">
+                                <div>
+                                    <span class="block text-xs sm:text-sm font-semibold text-slate-900">
+                                        Kunci Arah (Searah Serat / Motif)
+                                    </span>
+                                    <span class="block text-[11px] text-slate-500 mt-0.5">
+                                        Wajib untuk bahan berserat kayu (HPL/Triplek) atau motif searah.
+                                    </span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. Kalkulator Target Kebutuhan (Opsional) -->
+                <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-xs flex items-center justify-center">3</span>
+                            <h2 class="font-display font-bold text-sm sm:text-base text-slate-900">Target Kebutuhan Produksi</h2>
+                        </div>
+                        <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700">Otomatis</span>
+                    </div>
+                    <div>
+                        <label for="targetQty" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                            Target Jumlah Jadi (Pcs)
+                        </label>
+                        <div class="relative">
+                            <input type="number" id="targetQty" value="100" min="1" max="10000000"
+                                class="w-full pl-3.5 pr-12 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition-all"
+                                oninput="updateAll()">
+                            <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-xs font-semibold text-slate-400">Pcs</span>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- ==================== PANEL HASIL & VISUALISASI (KANAN / BAWAH - 7 KOLOM) ==================== -->
+            <div class="lg:col-span-7 space-y-5">
+
+                <!-- Alert Peringatan jika Ukuran Potongan Lebih Besar dari Bahan Induk -->
+                <div id="oversizeAlert" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-4 text-rose-800">
+                    <div class="flex items-start gap-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-rose-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                        <div>
+                            <p class="font-bold text-sm">Ukuran Potongan Melebihi Bahan Induk!</p>
+                            <p class="text-xs text-rose-700 mt-0.5">
+                                Potongan tidak muat di dalam dimensi bahan induk yang dimasukkan. Perkecil ukuran potongan atau perbesar ukuran bahan induk.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 1. Kartu Metrik Utama -->
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                        
+                        <!-- Metrik 1: Jumlah Muat Maksimal -->
+                        <div class="sm:col-span-2 lg:col-span-2 p-4 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 text-white relative overflow-hidden">
+                            <div class="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-blue-500/20 blur-xl pointer-events-none"></div>
+                            <p class="text-[11px] font-semibold uppercase tracking-wider text-blue-300" id="labelMaxYield">
+                                Muat Maksimal per Lembar
+                            </p>
+                            <div class="flex items-baseline gap-2 mt-1">
+                                <span id="resMaxPcs" class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white">24</span>
+                                <span class="text-sm font-semibold text-slate-300">Pcs</span>
+                            </div>
+                            <p id="resGridInfo" class="text-xs text-slate-300 mt-1.5 font-medium">
+                                4 kolom × 6 baris • Orientasi Normal
+                            </p>
+                        </div>
+
+                        <!-- Metrik 2: Efisiensi Terpakai (%) -->
+                        <div id="efficiencyCard" class="p-4 rounded-2xl border border-emerald-200 bg-emerald-50/70 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between gap-1">
+                                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-600">Efisiensi</p>
+                                    <span id="efficiencyBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-200/80 text-emerald-900">
+                                        Optimal
+                                    </span>
+                                </div>
+                                <p id="resEfficiency" class="font-display text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-1.5">
+                                    96,7%
+                                </p>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-1">
+                                Waste: <strong id="resWaste" class="text-slate-700">3,3%</strong>
+                            </p>
+                        </div>
+
+                        <!-- Metrik 3: HPP Bahan per Pcs -->
+                        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 flex flex-col justify-between">
+                            <div>
+                                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">HPP Bahan / Pcs</p>
+                                <p id="resHppPerPcs" class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5 break-words">
+                                    Rp 7.708
+                                </p>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-1" id="resSheetAreaInfo">
+                                Luas: 29.768 cm²
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Ringkasan Kebutuhan Produksi (Berdasarkan Target Pcs) -->
+                    <div class="mt-4 pt-4 border-t border-slate-100">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                                </svg>
+                                Kebutuhan untuk Target <span id="summaryTargetPcs" class="text-indigo-600">100</span> Pcs:
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-100">
+                                <p class="text-[11px] text-indigo-700 font-medium" id="labelTotalMaterialNeeded">Total Beli Bahan</p>
+                                <p id="resTotalSheetsNeeded" class="text-sm sm:text-base font-extrabold text-indigo-950 mt-0.5">5 Lembar</p>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+                                <p class="text-[11px] text-slate-500 font-medium">Estimasi Modal Bahan</p>
+                                <p id="resTotalMaterialCost" class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5">Rp 925.000</p>
+                            </div>
+                            <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-100">
+                                <p class="text-[11px] text-emerald-700 font-medium">Sisa Lebih Stok</p>
+                                <p id="resSurplusPcs" class="text-sm sm:text-base font-extrabold text-emerald-800 mt-0.5">+20 Pcs</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Visualisasi Layout 2D Interaktif (HTML5 Canvas) -->
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+                        <div>
+                            <h2 class="font-display font-bold text-sm sm:text-base text-slate-900">
+                                Visualisasi Tata Letak Potong (2D Blueprint)
+                            </h2>
+                            <p class="text-xs text-slate-500">
+                                Skala proporsional real-time beserta ukuran sisa potongan bahan
+                            </p>
+                        </div>
+                        <!-- Legenda Warna -->
+                        <div class="flex flex-wrap items-center gap-3 text-[11px] font-medium text-slate-600">
+                            <span class="inline-flex items-center gap-1.5">
+                                <span class="w-3 h-3 rounded-xs bg-emerald-500 border border-emerald-700 inline-block"></span>
+                                Potongan Jadi
+                            </span>
+                            <span class="inline-flex items-center gap-1.5">
+                                <span class="w-3 h-3 rounded-xs bg-rose-100 border border-rose-400 inline-block"></span>
+                                Sisa / Waste
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Kontainer Responsif Canvas -->
+                    <div id="canvasWrapper" class="w-full blueprint-bg rounded-2xl border border-slate-200 p-2 sm:p-4 flex items-center justify-center relative overflow-hidden">
+                        <canvas id="layoutCanvas" class="block max-w-full"></canvas>
+                    </div>
+
+                    <!-- Info Detail Area Sisa (Offcut) untuk Proyek Lain -->
+                    <div id="offcutInfoBar" class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                        <div class="p-2.5 px-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+                            <span class="text-slate-500 font-medium">Sisa Samping Kanan:</span>
+                            <span id="offcutRightText" class="font-bold text-slate-800">1,4 × 244 cm</span>
+                        </div>
+                        <div class="p-2.5 px-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+                            <span class="text-slate-500 font-medium">Sisa Bagian Bawah:</span>
+                            <span id="offcutBottomText" class="font-bold text-slate-800">122 × 3,0 cm</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Tombol Aksi Praktis -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- Tombol Salin Laporan ke WhatsApp -->
+                    <button type="button" onclick="copyReportToWhatsApp()"
+                        class="w-full py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-sm shadow-sm shadow-emerald-600/20 transition-all flex items-center justify-center gap-2.5 cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                        </svg>
+                        <span>Salin Laporan ke WhatsApp</span>
+                    </button>
+
+                    <!-- Tombol Simpan / Unduh File HTML -->
+                    <button type="button" onclick="downloadSelfHtml()"
+                        class="w-full py-3.5 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition-all flex items-center justify-center gap-2.5 cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        <span>Simpan / Unduh File HTML</span>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-white border-t border-slate-200 mt-10 py-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p>Kalkulator Optimasi Potong Bahan & Layout — Cocok untuk Percetakan, Stiker, DTF, Akrilik, Kaca & Kayu</p>
+            <p>100% Jalan Offline di Browser & Siap Deploy ke Vercel</p>
+        </div>
+    </footer>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs sm:text-sm font-medium border border-slate-700">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="toastText">Berhasil disalin!</span>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ENGINE ==================== -->
+    <script>
+        // State Global Aplikasi
+        let currentMaterialType = 'sheet'; // 'sheet' (Lembaran) atau 'roll' (Gulungan)
+        let latestCalculation = null;
+
+        // Data Preset Bahan Populer
+        const PRESETS = {
+            triplek: {
+                name: 'Triplek / Akrilik (122×244 cm)',
+                type: 'sheet',
+                sheetWidth: 122,
+                sheetHeight: 244,
+                sheetPrice: 185000,
+                itemWidth: 30,
+                itemHeight: 40,
+                kerfGap: 3
+            },
+            stikerA3: {
+                name: 'Kertas Stiker A3+ (31×47 cm)',
+                type: 'sheet',
+                sheetWidth: 31,
+                sheetHeight: 47,
+                sheetPrice: 3500,
+                itemWidth: 5,
+                itemHeight: 5,
+                kerfGap: 2
+            },
+            dtf: {
+                name: 'Roll Sablon DTF (58×100 cm)',
+                type: 'roll',
+                sheetWidth: 58,
+                sheetHeight: 100,
+                sheetPrice: 45000,
+                itemWidth: 20,
+                itemHeight: 28,
+                kerfGap: 3
+            },
+            vinyl: {
+                name: 'Roll Stiker Vinyl (120×100 cm)',
+                type: 'roll',
+                sheetWidth: 120,
+                sheetHeight: 100,
+                sheetPrice: 35000,
+                itemWidth: 10,
+                itemHeight: 15,
+                kerfGap: 2
+            }
+        };
+
+        // Format angka ke pemisah ribuan Indonesia (contoh: 185000 -> "185.000")
+        function formatNumberId(num) {
+            if (isNaN(num) || num === null) return '0';
+            return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+
+        // Format angka desimal (1 angka di belakang koma dengan koma Indonesia)
+        function formatDecimalId(num, digits = 1) {
+            if (isNaN(num) || num === null) return '0';
+            return num.toFixed(digits).replace('.', ',');
+        }
+
+        // Format mata uang Rupiah
+        function formatRupiah(num) {
+            return 'Rp ' + formatNumberId(num);
+        }
+
+        // Parse string Rupiah menjadi integer
+        function parseCurrency(val) {
+            if (!val) return 0;
+            const digits = val.toString().replace(/[^0-9]/g, '');
+            return digits ? parseInt(digits, 10) : 0;
+        }
+
+        // Format input harga secara otomatis saat user mengetik
+        function formatCurrencyInput(input) {
+            const numeric = parseCurrency(input.value);
+            input.value = numeric === 0 && input.value === '' ? '' : formatNumberId(numeric);
+        }
+
+        // Ubah Tipe Bahan: Lembaran vs Gulungan
+        function setMaterialType(type) {
+            currentMaterialType = type;
+            const btnSheet = document.getElementById('btnTypeSheet');
+            const btnRoll = document.getElementById('btnTypeRoll');
+            const badge = document.getElementById('materialTypeBadge');
+            const labelHeight = document.getElementById('labelSheetHeight');
+            const labelPrice = document.getElementById('labelSheetPrice');
+            const labelMaxYield = document.getElementById('labelMaxYield');
+            const labelTotalMat = document.getElementById('labelTotalMaterialNeeded');
+
+            if (type === 'sheet') {
+                btnSheet.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold bg-white text-blue-700 shadow-xs transition-all cursor-pointer';
+                btnRoll.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer';
+                badge.textContent = 'Mode Lembaran';
+                labelHeight.textContent = 'Panjang / Tinggi (cm)';
+                labelPrice.textContent = 'Harga Bahan per Lembar (Rp)';
+                labelMaxYield.textContent = 'Muat Maksimal per Lembar';
+                labelTotalMat.textContent = 'Total Beli Lembaran';
+            } else {
+                btnRoll.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold bg-white text-blue-700 shadow-xs transition-all cursor-pointer';
+                btnSheet.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer';
+                badge.textContent = 'Mode Gulungan (Roll)';
+                labelHeight.textContent = 'Panjang Hitungan Roll (cm)';
+                labelPrice.textContent = 'Harga Bahan per Meter (Rp)';
+                labelMaxYield.textContent = 'Muat Maksimal per Meter';
+                labelTotalMat.textContent = 'Total Beli Gulungan';
+            }
+            updateAll();
+        }
+
+        // Terapkan Preset Bahan Populer
+        function applyPreset(key, btnEl) {
+            const p = PRESETS[key];
+            if (!p) return;
+
+            // Highlight tombol preset aktif
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.className = 'preset-btn px-2.5 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition-all cursor-pointer';
+            });
+            if (btnEl) {
+                btnEl.className = 'preset-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-blue-300 bg-blue-50 text-blue-700 shadow-2xs transition-all cursor-pointer';
+            }
+
+            setMaterialType(p.type);
+            document.getElementById('sheetWidth').value = p.sheetWidth;
+            document.getElementById('sheetHeight').value = p.sheetHeight;
+            document.getElementById('sheetPrice').value = formatNumberId(p.sheetPrice);
+            document.getElementById('itemWidth').value = p.itemWidth;
+            document.getElementById('itemHeight').value = p.itemHeight;
+            document.getElementById('kerfGap').value = p.kerfGap;
+
+            updateAll();
+            showToast('Preset "' + p.name + '" diterapkan');
+        }
+
+        // Update styling radio box Opsi Arah Potong
+        function updateOrientationStyle() {
+            const mode = document.querySelector('input[name="orientationMode"]:checked').value;
+            const labelAuto = document.getElementById('labelOrientAuto');
+            const labelLocked = document.getElementById('labelOrientLocked');
+
+            if (mode === 'auto') {
+                labelAuto.className = 'flex items-start gap-3 p-3 rounded-xl border border-blue-200 bg-blue-50/50 cursor-pointer transition-all hover:bg-blue-50';
+                labelLocked.className = 'flex items-start gap-3 p-3 rounded-xl border border-slate-200 bg-white cursor-pointer transition-all hover:bg-slate-50';
+            } else {
+                labelLocked.className = 'flex items-start gap-3 p-3 rounded-xl border border-blue-200 bg-blue-50/50 cursor-pointer transition-all hover:bg-blue-50';
+                labelAuto.className = 'flex items-start gap-3 p-3 rounded-xl border border-slate-200 bg-white cursor-pointer transition-all hover:bg-slate-50';
+            }
+        }
+
+        // Fungsi Perhitungan Utama & Update UI
+        function updateAll() {
+            try {
+                // Ambil nilai input
+                const sheetW = Math.max(0.1, parseFloat(document.getElementById('sheetWidth').value) || 0);
+                const sheetH = Math.max(0.1, parseFloat(document.getElementById('sheetHeight').value) || 0);
+                const sheetPrice = parseCurrency(document.getElementById('sheetPrice').value);
+
+                const itemW = Math.max(0.1, parseFloat(document.getElementById('itemWidth').value) || 0);
+                const itemH = Math.max(0.1, parseFloat(document.getElementById('itemHeight').value) || 0);
+
+                const kerfMm = Math.max(0, parseFloat(document.getElementById('kerfGap').value) || 0);
+                const gapCm = kerfMm / 10; // Konversi mm ke cm
+
+                const orientationMode = document.querySelector('input[name="orientationMode"]:checked').value;
+                const targetQty = Math.max(1, parseInt(document.getElementById('targetQty').value, 10) || 1);
+
+                // Hitung kapasitas Orientasi Normal (itemW x itemH)
+                // Rumus kerf antar potongan: N * w + (N - 1) * gap <= W  =>  N = floor((W + gap) / (w + gap))
+                const colsNormal = itemW <= sheetW ? Math.floor((sheetW + gapCm) / (itemW + gapCm)) : 0;
+                const rowsNormal = itemH <= sheetH ? Math.floor((sheetH + gapCm) / (itemH + gapCm)) : 0;
+                const countNormal = colsNormal * rowsNormal;
+
+                // Hitung kapasitas Orientasi Diputar 90° (itemH x itemW)
+                const colsRotated = itemH <= sheetW ? Math.floor((sheetW + gapCm) / (itemH + gapCm)) : 0;
+                const rowsRotated = itemW <= sheetH ? Math.floor((sheetH + gapCm) / (itemW + gapCm)) : 0;
+                const countRotated = colsRotated * rowsRotated;
+
+                // Tentukan orientasi terbaik berdasarkan pilihan user
+                let chosenCols = colsNormal;
+                let chosenRows = rowsNormal;
+                let chosenCount = countNormal;
+                let usedItemW = itemW;
+                let usedItemH = itemH;
+                let orientationText = 'Orientasi Normal';
+                let isRotated = false;
+
+                if (orientationMode === 'auto' && countRotated > countNormal) {
+                    chosenCols = colsRotated;
+                    chosenRows = rowsRotated;
+                    chosenCount = countRotated;
+                    usedItemW = itemH;
+                    usedItemH = itemW;
+                    orientationText = 'Diputar 90° (Optimal)';
+                    isRotated = true;
+                } else if (orientationMode === 'locked') {
+                    orientationText = 'Arah Dikunci (Searah)';
+                }
+
+                // Tampilkan atau sembunyikan alert jika tidak muat sama sekali
+                const oversizeAlert = document.getElementById('oversizeAlert');
+                if (chosenCount === 0) {
+                    oversizeAlert.classList.remove('hidden');
+                } else {
+                    oversizeAlert.classList.add('hidden');
+                }
+
+                // Hitung Luas, Efisiensi & Waste
+                const totalSheetArea = sheetW * sheetH;
+                const usedItemsArea = chosenCount * (itemW * itemH);
+                const efficiencyPct = totalSheetArea > 0 ? Math.min(100, (usedItemsArea / totalSheetArea) * 100) : 0;
+                const wastePct = Math.max(0, 100 - efficiencyPct);
+
+                // Hitung HPP Bahan per Pcs
+                const hppPerPcs = chosenCount > 0 ? (sheetPrice / chosenCount) : 0;
+
+                // Hitung Ukuran Sisa Bahan (Offcut) di Kanan dan Bawah
+                const occupiedWidth = chosenCols > 0 ? (chosenCols * usedItemW + (chosenCols - 1) * gapCm) : 0;
+                const occupiedHeight = chosenRows > 0 ? (chosenRows * usedItemH + (chosenRows - 1) * gapCm) : 0;
+
+                const rightOffcutW = Math.max(0, sheetW - occupiedWidth);
+                const bottomOffcutH = Math.max(0, sheetH - occupiedHeight);
+
+                // Hitung Kebutuhan Target Produksi
+                const unitLabel = currentMaterialType === 'sheet' ? 'Lembar' : 'Meter';
+                let sheetsNeeded = 0;
+                let totalCost = 0;
+                let surplusPcs = 0;
+
+                if (chosenCount > 0) {
+                    sheetsNeeded = Math.ceil(targetQty / chosenCount);
+                    totalCost = sheetsNeeded * sheetPrice;
+                    surplusPcs = (sheetsNeeded * chosenCount) - targetQty;
+                }
+
+                // Update DOM Metrik Utama
+                document.getElementById('resMaxPcs').textContent = formatNumberId(chosenCount);
+                document.getElementById('resGridInfo').textContent = chosenCount > 0
+                    ? `${chosenCols} kolom × ${chosenRows} baris • ${orientationText}`
+                    : '0 kolom × 0 baris • Tidak Muat';
+
+                document.getElementById('resEfficiency').textContent = formatDecimalId(efficiencyPct, 1) + '%';
+                document.getElementById('resWaste').textContent = formatDecimalId(wastePct, 1) + '%';
+                document.getElementById('resHppPerPcs').textContent = chosenCount > 0 ? formatRupiah(hppPerPcs) : 'Rp 0';
+                document.getElementById('resSheetAreaInfo').textContent = `Luas: ${formatNumberId(totalSheetArea)} cm²`;
+
+                // Indikator Warna Efisiensi: Hijau >= 80%, Kuning 60-79%, Merah < 60%
+                const effCard = document.getElementById('efficiencyCard');
+                const effBadge = document.getElementById('efficiencyBadge');
+                const effText = document.getElementById('resEfficiency');
+
+                if (efficiencyPct >= 80) {
+                    effCard.className = 'p-4 rounded-2xl border border-emerald-200 bg-emerald-50/80 flex flex-col justify-between transition-colors';
+                    effBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900';
+                    effBadge.textContent = 'Sangat Efisien';
+                    effText.className = 'font-display text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-1.5';
+                } else if (efficiencyPct >= 60) {
+                    effCard.className = 'p-4 rounded-2xl border border-amber-200 bg-amber-50/80 flex flex-col justify-between transition-colors';
+                    effBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900';
+                    effBadge.textContent = 'Cukup Efisien';
+                    effText.className = 'font-display text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1.5';
+                } else {
+                    effCard.className = 'p-4 rounded-2xl border border-rose-200 bg-rose-50/80 flex flex-col justify-between transition-colors';
+                    effBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-200 text-rose-900';
+                    effBadge.textContent = 'Banyak Sisa';
+                    effText.className = 'font-display text-2xl sm:text-3xl font-extrabold text-rose-600 mt-1.5';
+                }
+
+                // Update DOM Kebutuhan Produksi
+                document.getElementById('summaryTargetPcs').textContent = formatNumberId(targetQty);
+                document.getElementById('resTotalSheetsNeeded').textContent = chosenCount > 0
+                    ? `${formatNumberId(sheetsNeeded)} ${unitLabel}`
+                    : '-';
+                document.getElementById('resTotalMaterialCost').textContent = chosenCount > 0
+                    ? formatRupiah(totalCost)
+                    : 'Rp 0';
+                document.getElementById('resSurplusPcs').textContent = chosenCount > 0
+                    ? `+${formatNumberId(surplusPcs)} Pcs`
+                    : '0 Pcs';
+
+                // Update Info Sisa Bahan (Offcut)
+                document.getElementById('offcutRightText').textContent = rightOffcutW > 0.05
+                    ? `${formatDecimalId(rightOffcutW, 1)} × ${formatDecimalId(sheetH, 1)} cm`
+                    : 'Habis (0 cm)';
+                document.getElementById('offcutBottomText').textContent = bottomOffcutH > 0.05
+                    ? `${formatDecimalId(occupiedWidth > 0 ? occupiedWidth : sheetW, 1)} × ${formatDecimalId(bottomOffcutH, 1)} cm`
+                    : 'Habis (0 cm)';
+
+                // Simpan state hasil terbaru untuk Canvas & Laporan WA
+                latestCalculation = {
+                    materialType: currentMaterialType,
+                    unitLabel,
+                    sheetW,
+                    sheetH,
+                    sheetPrice,
+                    itemW,
+                    itemH,
+                    kerfMm,
+                    gapCm,
+                    chosenCols,
+                    chosenRows,
+                    chosenCount,
+                    usedItemW,
+                    usedItemH,
+                    isRotated,
+                    orientationText,
+                    efficiencyPct,
+                    wastePct,
+                    hppPerPcs,
+                    targetQty,
+                    sheetsNeeded,
+                    totalCost,
+                    surplusPcs,
+                    occupiedWidth,
+                    occupiedHeight,
+                    rightOffcutW,
+                    bottomOffcutH
+                };
+
+                // Gambar ulang visualisasi 2D di HTML5 Canvas
+                drawBlueprintCanvas(latestCalculation);
+
+            } catch (err) {
+                console.error('Kesalahan kalkulasi:', err);
+            }
+        }
+
+        // Membuat pola arsiran diagonal untuk area sisa bahan (waste)
+        function createDiagonalHatchPattern(ctx) {
+            const pCanvas = document.createElement('canvas');
+            const size = 12;
+            pCanvas.width = size;
+            pCanvas.height = size;
+            const pCtx = pCanvas.getContext('2d');
+
+            // Latar belakang merah muda sangat lembut
+            pCtx.fillStyle = '#fff1f2';
+            pCtx.fillRect(0, 0, size, size);
+
+            // Garis arsir diagonal abu-abu / rose
+            pCtx.strokeStyle = 'rgba(225, 29, 72, 0.22)';
+            pCtx.lineWidth = 1.5;
+            pCtx.beginPath();
+            pCtx.moveTo(-2, size + 2);
+            pCtx.lineTo(size + 2, -2);
+            pCtx.moveTo(-2, 2);
+            pCtx.lineTo(2, -2);
+            pCtx.moveTo(size - 2, size + 2);
+            pCtx.lineTo(size + 2, size - 2);
+            pCtx.stroke();
+
+            return ctx.createPattern(pCanvas, 'repeat');
+        }
+
+        // Gambar panah dimensi teknik di luar bahan induk
+        function drawDimensionArrow(ctx, x1, y1, x2, y2, labelText, isVertical = false) {
+            ctx.save();
+            ctx.strokeStyle = '#475569';
+            ctx.fillStyle = '#334155';
+            ctx.lineWidth = 1.2;
+
+            // Garis utama dimensi
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            // Garis pembatas ujung (tick marks)
+            const tick = 5;
+            ctx.beginPath();
+            if (!isVertical) {
+                ctx.moveTo(x1, y1 - tick);
+                ctx.lineTo(x1, y1 + tick);
+                ctx.moveTo(x2, y2 - tick);
+                ctx.lineTo(x2, y2 + tick);
+            } else {
+                ctx.moveTo(x1 - tick, y1);
+                ctx.lineTo(x1 + tick, y1);
+                ctx.moveTo(x2 - tick, y2);
+                ctx.lineTo(x2 + tick, y2);
+            }
+            ctx.stroke();
+
+            // Label teks di tengah garis dimensi
+            ctx.font = '600 11px Inter, sans-serif';
+            const textMetrics = ctx.measureText(labelText);
+            const padX = 6;
+            const boxW = textMetrics.width + padX * 2;
+            const boxH = 18;
+            const midX = (x1 + x2) / 2;
+            const midY = (y1 + y2) / 2;
+
+            if (!isVertical) {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(midX - boxW / 2, midY - boxH / 2, boxW, boxH);
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.strokeRect(midX - boxW / 2, midY - boxH / 2, boxW, boxH);
+
+                ctx.fillStyle = '#1e293b';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(labelText, midX, midY);
+            } else {
+                ctx.translate(midX, midY);
+                ctx.rotate(-Math.PI / 2);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(-boxW / 2, -boxH / 2, boxW, boxH);
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.strokeRect(-boxW / 2, -boxH / 2, boxW, boxH);
+
+                ctx.fillStyle = '#1e293b';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(labelText, 0, 0);
+            }
+            ctx.restore();
+        }
+
+        // Gambar Visualisasi Tata Letak 2D Proporsional di HTML5 Canvas
+        function drawBlueprintCanvas(data) {
+            if (!data) return;
+            const canvas = document.getElementById('layoutCanvas');
+            const wrapper = document.getElementById('canvasWrapper');
+            if (!canvas || !wrapper) return;
+
+            const dpr = window.devicePixelRatio || 1;
+            const wrapperWidth = Math.max(280, wrapper.clientWidth - 24);
+
+            // Tentukan tinggi maksimal kanvas agar proporsional di HP maupun Desktop
+            const maxCanvasHeight = window.innerWidth < 640 ? 360 : 440;
+            const padLeft = 46;
+            const padTop = 38;
+            const padRight = 24;
+            const padBottom = 24;
+
+            const availW = wrapperWidth - padLeft - padRight;
+            const availH = maxCanvasHeight - padTop - padBottom;
+
+            // Hitung skala proporsional agar seluruh lembaran muat sempurna
+            const scaleX = availW / data.sheetW;
+            const scaleY = availH / data.sheetH;
+            const scale = Math.min(scaleX, scaleY);
+
+            const drawSheetW = data.sheetW * scale;
+            const drawSheetH = data.sheetH * scale;
+
+            const finalCanvasW = Math.max(wrapperWidth, drawSheetW + padLeft + padRight);
+            const finalCanvasH = drawSheetH + padTop + padBottom;
+
+            // Set resolusi tajam berbasis devicePixelRatio
+            canvas.width = Math.round(finalCanvasW * dpr);
+            canvas.height = Math.round(finalCanvasH * dpr);
+            canvas.style.width = finalCanvasW + 'px';
+            canvas.style.height = finalCanvasH + 'px';
+
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+            ctx.clearRect(0, 0, finalCanvasW, finalCanvasH);
+
+            // Posisi tengah horizontal untuk lembaran induk
+            const sheetX = padLeft + (availW - drawSheetW) / 2;
+            const sheetY = padTop;
+
+            // 1. Gambar Bayangan & Dasar Bahan Induk dengan Pola Arsiran Sisa (Waste)
+            ctx.save();
+            ctx.shadowColor = 'rgba(15, 23, 42, 0.08)';
+            ctx.shadowBlur = 12;
+            ctx.shadowOffsetY = 4;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(sheetX, sheetY, drawSheetW, drawSheetH);
+            ctx.restore();
+
+            // Isi seluruh area dengan pola arsir diagonal waste (area yang tidak tertutup potongan otomatis terlihat sebagai sisa/celah pisau)
+            const hatchPattern = createDiagonalHatchPattern(ctx);
+            ctx.fillStyle = hatchPattern;
+            ctx.fillRect(sheetX, sheetY, drawSheetW, drawSheetH);
+
+            // 2. Gambar Garis Dimensi Luar (Lebar Atas & Tinggi Kiri)
+            drawDimensionArrow(
+                ctx,
+                sheetX,
+                sheetY - 16,
+                sheetX + drawSheetW,
+                sheetY - 16,
+                `Lebar: ${formatDecimalId(data.sheetW, 1)} cm`,
+                false
+            );
+
+            drawDimensionArrow(
+                ctx,
+                sheetX - 18,
+                sheetY,
+                sheetX - 18,
+                sheetY + drawSheetH,
+                `Panjang: ${formatDecimalId(data.sheetH, 1)} cm`,
+                true
+            );
+
+            // 3. Gambar Setiap Kotak Potongan Jadi
+            const drawItemW = data.usedItemW * scale;
+            const drawItemH = data.usedItemH * scale;
+            const drawGap = data.gapCm * scale;
+
+            let counter = 1;
+            for (let r = 0; r < data.chosenRows; r++) {
+                for (let c = 0; c < data.chosenCols; c++) {
+                    const px = sheetX + c * (drawItemW + drawGap);
+                    const py = sheetY + r * (drawItemH + drawGap);
+
+                    // Gradasi warna kotak potongan (Emerald / Biru Teal profesional)
+                    const grad = ctx.createLinearGradient(px, py, px + drawItemW, py + drawItemH);
+                    grad.addColorStop(0, '#10b981');
+                    grad.addColorStop(1, '#059669');
+
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(px, py, drawItemW, drawItemH);
+
+                    // Border tegas tiap potongan
+                    ctx.strokeStyle = '#065f46';
+                    ctx.lineWidth = Math.max(0.8, Math.min(1.5, scale * 0.15));
+                    ctx.strokeRect(px, py, drawItemW, drawItemH);
+
+                    // Nomor urut kecil & ukuran di dalam kotak (jika ukuran visual memadai)
+                    if (drawItemW >= 18 && drawItemH >= 14) {
+                        ctx.fillStyle = '#ffffff';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+
+                        if (drawItemW >= 62 && drawItemH >= 36) {
+                            ctx.font = '700 11px Inter, sans-serif';
+                            ctx.fillText(`#${counter}`, px + drawItemW / 2, py + drawItemH / 2 - 7);
+                            ctx.font = '500 9.5px Inter, sans-serif';
+                            ctx.fillStyle = 'rgba(255,255,255,0.9)';
+                            ctx.fillText(
+                                `${formatDecimalId(data.usedItemW, 1)}×${formatDecimalId(data.usedItemH, 1)}`,
+                                px + drawItemW / 2,
+                                py + drawItemH / 2 + 7
+                            );
+                        } else {
+                            const fontSize = Math.max(8, Math.min(11, Math.floor(Math.min(drawItemW, drawItemH) * 0.42)));
+                            ctx.font = `700 ${fontSize}px Inter, sans-serif`;
+                            ctx.fillText(`${counter}`, px + drawItemW / 2, py + drawItemH / 2);
+                        }
+                    }
+
+                    counter++;
+                }
+            }
+
+            // 4. Sorot Area Sisa Kanan & Bawah beserta Label Ukurannya (dalam cm)
+            const drawOccupiedW = data.occupiedWidth * scale;
+            const drawOccupiedH = data.occupiedHeight * scale;
+            const drawRightRemW = drawSheetW - drawOccupiedW;
+            const drawBottomRemH = drawSheetH - drawOccupiedH;
+
+            // Garis batas pemisah area sisa kanan
+            if (data.chosenCount > 0 && data.rightOffcutW > 0.05 && drawRightRemW > 3) {
+                ctx.save();
+                ctx.strokeStyle = '#e11d48';
+                ctx.setLineDash([4, 3]);
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(sheetX + drawOccupiedW, sheetY);
+                ctx.lineTo(sheetX + drawOccupiedW, sheetY + drawSheetH);
+                ctx.stroke();
+
+                // Label ukuran sisa kanan jika ruang cukup
+                if (drawRightRemW >= 26 && drawSheetH >= 40) {
+                    const labelRight = `Sisa ${formatDecimalId(data.rightOffcutW, 1)} cm`;
+                    ctx.translate(sheetX + drawOccupiedW + drawRightRemW / 2, sheetY + drawSheetH / 2);
+                    ctx.rotate(-Math.PI / 2);
+                    ctx.font = '700 10px Inter, sans-serif';
+                    const tw = ctx.measureText(labelRight).width + 10;
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+                    ctx.fillRect(-tw / 2, -8, tw, 16);
+                    ctx.fillStyle = '#be123c';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(labelRight, 0, 0);
+                }
+                ctx.restore();
+            }
+
+            // Garis batas pemisah area sisa bawah
+            if (data.chosenCount > 0 && data.bottomOffcutH > 0.05 && drawBottomRemH > 3) {
+                ctx.save();
+                ctx.strokeStyle = '#e11d48';
+                ctx.setLineDash([4, 3]);
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(sheetX, sheetY + drawOccupiedH);
+                ctx.lineTo(sheetX + drawOccupiedW, sheetY + drawOccupiedH);
+                ctx.stroke();
+
+                // Label ukuran sisa bawah jika ruang cukup
+                if (drawBottomRemH >= 18 && drawOccupiedW >= 65) {
+                    const labelBottom = `Sisa ${formatDecimalId(data.occupiedWidth, 1)} × ${formatDecimalId(data.bottomOffcutH, 1)} cm`;
+                    ctx.font = '700 10px Inter, sans-serif';
+                    const tw = ctx.measureText(labelBottom).width + 10;
+                    const cx = sheetX + drawOccupiedW / 2;
+                    const cy = sheetY + drawOccupiedH + drawBottomRemH / 2;
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+                    ctx.fillRect(cx - tw / 2, cy - 8, tw, 16);
+                    ctx.fillStyle = '#be123c';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(labelBottom, cx, cy);
+                }
+                ctx.restore();
+            }
+
+            // 5. Border Luar Bahan Induk Tegas
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(sheetX, sheetY, drawSheetW, drawSheetH);
+        }
+
+        // Salin Laporan Lengkap ke Clipboard untuk WhatsApp
+        function copyReportToWhatsApp() {
+            if (!latestCalculation) return;
+            const d = latestCalculation;
+
+            const tipeTeks = d.materialType === 'sheet' ? 'Lembaran' : 'Gulungan (Roll)';
+            const report =
+                `*LAPORAN OPTIMASI POTONG BAHAN*\n` +
+                `━━━━━━━━━━━━━━━━━━━━\n` +
+                `📐 *Bahan Induk (${tipeTeks}):* ${formatDecimalId(d.sheetW, 1)} × ${formatDecimalId(d.sheetH, 1)} cm\n` +
+                `💰 *Harga Bahan:* ${formatRupiah(d.sheetPrice)} / ${d.unitLabel}\n` +
+                `✂️ *Ukuran Potong:* ${formatDecimalId(d.itemW, 1)} × ${formatDecimalId(d.itemH, 1)} cm\n` +
+                `📏 *Jarak Pisau (Gap):* ${formatDecimalId(d.kerfMm, 1)} mm\n` +
+                `🔄 *Posisi Potong:* ${d.orientationText}\n` +
+                `━━━━━━━━━━━━━━━━━━━━\n` +
+                `✅ *Muat Maksimal:* *${formatNumberId(d.chosenCount)} Pcs* / ${d.unitLabel} (${d.chosenCols}×${d.chosenRows})\n` +
+                `📊 *Efisiensi Terpakai:* *${formatDecimalId(d.efficiencyPct, 1)}%* (Waste: ${formatDecimalId(d.wastePct, 1)}%)\n` +
+                `🏷️ *HPP Bahan / Pcs:* *${formatRupiah(d.hppPerPcs)}*\n` +
+                `━━━━━━━━━━━━━━━━━━━━\n` +
+                `📦 *Kebutuhan Target (${formatNumberId(d.targetQty)} Pcs):*\n` +
+                `• Total Bahan: *${formatNumberId(d.sheetsNeeded)} ${d.unitLabel}*\n` +
+                `• Estimasi Modal: *${formatRupiah(d.totalCost)}*\n` +
+                `• Sisa Lebih Stok: *+${formatNumberId(d.surplusPcs)} Pcs*`;
+
+            const textArea = document.createElement('textarea');
+            textArea.value = report;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-9999px';
+            document.body.appendChild(textArea);
+            textArea.select();
+
+            try {
+                document.execCommand('copy');
+                showToast('Laporan disalin! Siap paste ke WhatsApp');
+            } catch (e) {
+                showToast('Gagal menyalin laporan');
+            }
+            document.body.removeChild(textArea);
+        }
+
+        // Unduh halaman ini sebagai file mandiri index.html (siap offline / deploy ke Vercel)
+        function downloadSelfHtml() {
+            try {
+                // Pastikan toast disembunyikan dulu sebelum serialisasi HTML
+                const toast = document.getElementById('toastNotification');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-24', 'opacity-0');
+
+                const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'index.html';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+
+                showToast('File index.html berhasil diunduh!');
+            } catch (err) {
+                console.error('Gagal mengunduh file HTML:', err);
+                showToast('Gagal mengunduh file HTML');
+            }
+        }
+
+        // Tampilkan Notifikasi Toast
+        let toastTimer;
+        function showToast(message) {
+            const toast = document.getElementById('toastNotification');
+            const toastText = document.getElementById('toastText');
+            toastText.textContent = message;
+
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        // Inisialisasi awal & listener resize agar Canvas selalu proporsional
+        window.addEventListener('DOMContentLoaded', () => {
+            updateOrientationStyle();
+            updateAll();
+        });
+
+        window.addEventListener('resize', () => {
+            if (latestCalculation) {
+                drawBlueprintCanvas(latestCalculation);
+            }
+        });
+    </script>
+</body>
+</html>
